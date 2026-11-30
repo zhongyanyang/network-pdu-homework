@@ -1,0 +1,23 @@
+# C build outputs
+*.o
+*.obj
+*.exe
+*.out
+*.pdb
+*.ilk
+*.dSYM/
+build/
+pdu_demo
+
+# Local editor state
+.vs/
+.idea/
+
+# Generated packet dumps (reports may be tracked explicitly)
+frame.bin
+
+# Local secrets
+.env
+.env.*
+*.pem
+*.key
