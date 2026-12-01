@@ -169,7 +169,7 @@ void ethernet_print(FILE *stream, const ethernet_view_t *view);
 void ipv4_print(FILE *stream, const ipv4_view_t *view);
 void udp_print(FILE *stream, const udp_view_t *view);
 
-/* Shared net_utils.c, initial owner: A. These are declarations only.
+/* Shared helpers implemented in net_utils.c; initial owner: A.
  * read/write helpers require at least 2 or 4 accessible bytes.
  */
 uint16_t net_read_be16(const uint8_t *p);

@@ -1,0 +1,39 @@
+Lengths: app=5 UDP=13 IPv4=33 Ethernet=64 (with FCS)
+0000  02 00 00 00 00 02 02 00 00 00 00 01 08 00 45 00  |..............E.|
+0010  00 21 12 34 40 00 40 11 a5 29 c0 a8 01 0a c0 a8  |.!.4@.@..)......|
+0020  01 14 30 39 1f 90 00 0d e8 c9 68 65 6c 6c 6f 00  |..09......hello.|
+0030  00 00 00 00 00 00 00 00 00 00 00 00 0f 6b 34 92  |.............k4.|
+Ethernet II frame:
+  Destination MAC: 02:00:00:00:00:02 (receiver's link-layer address)
+  Source MAC:      02:00:00:00:00:01 (sender's link-layer address)
+  EtherType:       0x0800 (IPv4 payload)
+  Data field:      46 bytes (IPv4 packet plus any Ethernet padding)
+  Frame length:    64 bytes (14-byte header, data, 4-byte FCS; no preamble)
+  FCS:             0x92346b0f (verified; CRC-32 over header and data)
+IPv4 datagram:
+  Version:          4 (Internet Protocol version 4)
+  IHL:              5 words = 20 bytes (header length)
+  TOS/DS:           0x00 (DSCP=0, ECN=0)
+  Total Length:     33 bytes (IPv4 header plus payload)
+  Identification:   0x1234 (4660; datagram identification)
+  Reserved flag:    0 (must be zero)
+  DF flag:          1 (do not fragment)
+  MF flag:          0 (no more fragments)
+  Fragment Offset:  0 units = 0 bytes (8-byte units)
+  TTL:              64 (time to live; not decremented during parsing)
+  Protocol:         17 (UDP)
+  Header Checksum:  0xa529 (verified; IPv4 header only)
+  Source IP:        192.168.1.10 (sender's network-layer address)
+  Destination IP:   192.168.1.20 (receiver's network-layer address)
+  Options:          none (fixed 20-byte header)
+  Payload:          13 bytes (UDP datagram)
+  Trailing bytes:   13 (outside IP Total Length; Ethernet padding)
+UDP datagram:
+  Source port:      12345 (sending application endpoint)
+  Destination port: 8080 (receiving application endpoint)
+  Length:           13 bytes (8-byte header plus application data)
+  Checksum:         0xe8c9 (verified; includes IPv4 pseudo-header)
+  Application data: 5 bytes
+  Payload hex:      68 65 6c 6c 6f
+  Payload text:     hello
+PASS: application payload round-trip matches exactly.

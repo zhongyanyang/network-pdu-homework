@@ -1,6 +1,4 @@
-/* Call-flow example only. Implement the six modules and net_utils.c
- * before linking this program. No network access is performed.
- */
+/* Offline Ethernet II / IPv4 / UDP encapsulation and parsing demo. */
 #include "net_pdu.h"
 #include <string.h>
 
