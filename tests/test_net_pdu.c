@@ -146,6 +146,68 @@ static void test_independent_fixture(void)
     puts("PASS: complete 64-byte frame matches independently generated fixture");
 }
 
+static void test_nondefault_fields_and_binary_output(void)
+{
+    const uint8_t payload[] = {'A', 0, 'B', 0xff};
+    const ethernet_config_t ec = {
+        {0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
+        {0xa1, 0xb2, 0xc3, 0xd4, 0xe5, 0xf6}
+    };
+    const ipv4_config_t ic = {
+        {10, 0, 0, 1}, {10, 0, 0, 2}, 0xbeef, 1, 0xab, 0
+    };
+    const udp_config_t uc = {
+        0, 65535, {10, 0, 0, 1}, {10, 0, 0, 2}
+    };
+    uint8_t udp[12], ip[32], frame[64];
+    size_t udp_len, ip_len, frame_len, text_len;
+    ethernet_view_t ev;
+    ipv4_view_t iv;
+    udp_view_t uv;
+    FILE *stream;
+    char text[8192];
+
+    CHECK(udp_pack(&uc, payload, sizeof payload, udp, sizeof udp, &udp_len) == NET_OK);
+    CHECK(udp_len == 12 && net_read_be16(udp) == 0);
+    CHECK(net_read_be16(udp + 2) == 65535 && net_read_be16(udp + 4) == 12);
+    CHECK(ipv4_pack(&ic, udp, udp_len, ip, sizeof ip, &ip_len) == NET_OK);
+    CHECK(ip_len == 32 && ip[0] == 0x45 && ip[1] == 0xab);
+    CHECK(net_read_be16(ip + 4) == 0xbeef && net_read_be16(ip + 6) == 0);
+    CHECK(ip[8] == 1 && ip[9] == NET_IP_PROTOCOL_UDP);
+    CHECK(net_checksum16(ip, NET_IPV4_HEADER_LEN) == 0);
+    CHECK(ethernet_pack(&ec, ip, ip_len, frame, sizeof frame, &frame_len) == NET_OK);
+    CHECK(frame_len == 64 && net_read_le32(frame + 60) == net_crc32(frame, 60));
+    CHECK(memcmp(frame, ec.dst_mac, NET_MAC_LEN) == 0);
+    CHECK(memcmp(frame + NET_MAC_LEN, ec.src_mac, NET_MAC_LEN) == 0);
+    CHECK(all_bytes(frame + NET_ETH_HEADER_LEN + ip_len, 46 - ip_len, 0));
+
+    CHECK(ethernet_unpack(frame, frame_len, &ev) == NET_OK);
+    CHECK(ipv4_unpack(ev.data, ev.data_len, &iv) == NET_OK);
+    CHECK(iv.tos == 0xab && iv.identification == 0xbeef);
+    CHECK(iv.flags == 0 && iv.ttl == 1 && iv.trailing_len == 14);
+    CHECK(udp_unpack(iv.payload, iv.payload_len, iv.src_ip, iv.dst_ip, &uv) == NET_OK);
+    CHECK(uv.src_port == 0 && uv.dst_port == 65535);
+    CHECK(uv.checksum_check == NET_CHECK_VALID && uv.payload_len == sizeof payload);
+    CHECK(memcmp(uv.payload, payload, sizeof payload) == 0);
+
+    stream = tmpfile();
+    CHECK(stream != NULL);
+    ipv4_print(stream, &iv);
+    udp_print(stream, &uv);
+    CHECK(fflush(stream) == 0 && fseek(stream, 0, SEEK_SET) == 0);
+    text_len = fread(text, 1, sizeof text - 1, stream);
+    CHECK(!ferror(stream) && text_len < sizeof text - 1);
+    text[text_len] = '\0';
+    CHECK(strstr(text, "TOS/DS:           0xab (DSCP=42, ECN=3)") != NULL);
+    CHECK(strstr(text, "DF flag:          0 (fragmentation allowed)") != NULL);
+    CHECK(strstr(text, "Source port:      0 ") != NULL);
+    CHECK(strstr(text, "Destination port: 65535 ") != NULL);
+    CHECK(strstr(text, "Payload hex:      41 00 42 ff") != NULL);
+    CHECK(strstr(text, "Payload text:     A.B.") != NULL);
+    CHECK(fclose(stream) == 0);
+    puts("PASS: non-default IPv4 fields, port limits and binary-safe field output");
+}
+
 static void expect_ip_error(const uint8_t *ip, size_t len, net_status_t expected)
 {
     ipv4_view_t view;
@@ -362,6 +424,7 @@ int main(void)
 {
     test_utils();
     test_independent_fixture();
+    test_nondefault_fields_and_binary_output();
     test_round_trips();
     test_invalid_ipv4();
     test_invalid_ethernet_udp();
