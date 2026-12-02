@@ -41,7 +41,7 @@ EtherType 按大端写入 `0x0800`。若 IP 数据报小于 46 字节，在其�
 
 ## 5. 验证结果
 
-已在 WSL Ubuntu 的 GCC 下以 C99 编译，启用 `-Wall -Wextra -Wpedantic -Werror`，无编译警告。A 部分完成时，`make test` 和 `make sanitize` 均通过 37,382 项检查。后续增加非默认字段与二进制输出测试后，两项测试均通过 37,413 项检查；最新结果见 [测试记录](reports/verification_2026-12-02.md)。
+已在 WSL Ubuntu 的 GCC 下以 C99 编译，启用 `-Wall -Wextra -Wpedantic -Werror`，无编译警告。A 部分完成时，`make test` 和 `make sanitize` 均通过 37,382 项检查。后续增加非默认字段与二进制输出测试后，两项测试均通过 37,413 项检查；最新结果见 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。
 
 验证包括：
 

@@ -35,7 +35,7 @@
 1. B 的 `ethernet_unpack.c`、`ipv4_pack.c`、`udp_unpack.c` 已合并到 main。
 2. A 已完成 `ethernet_pack.c`、`ipv4_unpack.c`、`udp_pack.c` 和 `net_utils.c`，直接对接 B 的原实现。
 3. 双方模块通过独立报文字节样例、全长度往返、非默认字段和异常场景测试；六个协议模块无须修改。
-4. B 已补充设计说明并复核公共工具；完整功能测试与检测器复测结果见 [2026-12-02 测试记录](reports/verification_2026-12-02.md)。代码部分已验收，剩余工作是两人整理最终 PDF 报告。
+4. B 已补充设计说明并复核公共工具；完整功能测试与检测器复测结果分别保存在 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。代码部分已验收，剩余工作是两人整理最终 PDF 报告。
 
 ## 主流程
 
@@ -93,7 +93,6 @@ wsl -d Ubuntu -- make sanitize
 - [reports/demo_output.txt](reports/demo_output.txt)：完整封装字节和各层解封装字段输出。
 - [reports/test_output.txt](reports/test_output.txt)：功能测试结果。
 - [reports/sanitizer_output.txt](reports/sanitizer_output.txt)：内存与未定义行为检测结果。
-- [reports/verification_2026-12-02.md](reports/verification_2026-12-02.md)：B 对完整功能的复核命令与结果摘要。
 
 测试除往返比较外，还将完整帧与独立 Python `struct`/校验和实现及 `zlib.crc32` 生成的固定字节样例比较，避免双方模块出现相同错误却恰好相互兼容。另检查非默认 IPv4 字段、端口边界和二进制安全的逐字段输出。构建产物保存在被 Git 忽略的 `build/` 目录。
 
