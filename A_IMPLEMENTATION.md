@@ -63,4 +63,4 @@ EtherType 按大端写入 `0x0800`。若 IP 数据报小于 46 字节，在其�
 | Ethernet 帧 | 64 字节，FCS 数值 `0x92346b0f`，末尾字节 `0f 6b 34 92` |
 | 解封装后应用数据 | `68 65 6c 6c 6f`，即 `hello` |
 
-真实运行输出保存在 `reports/`，已整理为 [运行结果报告](reports/runtime_results.pdf)，原始文本保留供逐行核对。
+真实运行输出以文本形式保存在 `reports/`，可逐行核对。

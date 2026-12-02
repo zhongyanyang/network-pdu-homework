@@ -38,4 +38,4 @@ EtherType 从第 12～13 字节按大端读取；本项目只接收 `0x0800`（I
 
 主程序依次调用 `udp_pack → ipv4_pack → ethernet_pack`，再反向调用三个解封装函数。5 字节 `hello` 得到 13 字节 UDP 数据报、33 字节 IPv4 数据报和 64 字节以太网帧；IPv4 解析后去除 13 字节以太网补零，最终应用数据逐字节一致。测试还覆盖 0～1472 字节的全部应用载荷长度、二进制数据、最大帧及错误输入。运行结果见[演示输出](reports/demo_output.txt)、[测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。
 
-本说明记录 B 负责模块的设计；实际封装、解封装与测试输出已整理为 [运行结果报告](reports/runtime_results.pdf)。
+本说明记录 B 负责模块的设计；实际封装、解封装与测试输出保存在 `reports/` 的原有文本文件中。
