@@ -1,10 +1,12 @@
+mkdir -p build
 cc  -std=c99 -Wall -Wextra -Wpedantic -Werror -O2 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/test_net_pdu.c ethernet_pack.c ethernet_unpack.c ipv4_pack.c ipv4_unpack.c udp_pack.c udp_unpack.c net_utils.c   -o build/test_net_pdu_sanitize
 ./build/test_net_pdu_sanitize
 PASS: byte order, independent checksum/CRC vectors and carry overflow
 PASS: complete 64-byte frame matches independently generated fixture
+PASS: non-default IPv4 fields, port limits and binary-safe field output
 PASS: all 1473 payload lengths (0..1472), binary data and Ethernet padding
 PASS: IPv4 truncation, invalid headers, options/fragments and zeroed error views
 PASS: Ethernet/UDP invalid lengths, corruption, pseudo-header mismatch and omitted checksum
 PASS: all undersized capacities, oversized input, null arguments and invalid configs
 PASS: UDP zero-result encoding (ffff) and field output to a file stream
-All tests passed (37382 checks).
+All tests passed (37413 checks).
