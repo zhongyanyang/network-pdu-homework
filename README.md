@@ -2,7 +2,7 @@
 
 使用 C99 实现离线的 Ethernet II、IPv4、UDP 封装与解封装，并逐字段输出解析结果及含义。
 
-**当前状态：除最终 PDF 报告外，作业约定的代码功能均已完成。** 六个核心封装/解封装模块、公共工具和离线演示程序联调通过；测试覆盖所有 0～1472 字节载荷、非默认字段及异常输入，共 37,413 项检查。
+**当前状态：作业约定的代码功能和运行结果报告均已完成。** 六个核心封装/解封装模块、公共工具和离线演示程序联调通过；测试覆盖所有 0～1472 字节载荷、非默认字段及异常输入，共 37,413 项检查。
 
 ## 从哪里开始看
 
@@ -35,7 +35,7 @@
 1. B 的 `ethernet_unpack.c`、`ipv4_pack.c`、`udp_unpack.c` 已合并到 main。
 2. A 已完成 `ethernet_pack.c`、`ipv4_unpack.c`、`udp_pack.c` 和 `net_utils.c`，直接对接 B 的原实现。
 3. 双方模块通过独立报文字节样例、全长度往返、非默认字段和异常场景测试；六个协议模块无须修改。
-4. B 已补充设计说明并复核公共工具；完整功能测试与检测器复测结果分别保存在 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。代码部分已验收，剩余工作是两人整理最终 PDF 报告。
+4. B 已补充设计说明并复核公共工具；完整功能测试与检测器复测结果分别保存在 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。代码部分已验收，运行结果已整理为 [PDF 报告](reports/runtime_results.pdf)。
 
 ## 主流程
 
@@ -89,6 +89,8 @@ wsl -d Ubuntu -- make sanitize
 
 ## 测试与运行记录
 
+- [reports/runtime_results.pdf](reports/runtime_results.pdf)：运行结果报告，包含要求核对、运行命令、完整封装/解封装输出和测试输出。
+
 - [tests/test_net_pdu.c](tests/test_net_pdu.c)：可重复执行的 C 测试程序。
 - [reports/demo_output.txt](reports/demo_output.txt)：完整封装字节和各层解封装字段输出。
 - [reports/test_output.txt](reports/test_output.txt)：功能测试结果。
@@ -98,4 +100,4 @@ wsl -d Ubuntu -- make sanitize
 
 ## 实现范围
 
-Ethernet II 带补零及 FCS；IPv4 使用固定 20 字节首部，不实现选项与分片重组；UDP 带校验和。具体约束和参考规范见 `INTERFACES.md`。本项目不实际收发网络数据，使用内存缓冲区连接封装与解封装。代码部分已完成，最终作业仍需整理 PDF 运行结果报告。
+Ethernet II 带补零及 FCS；IPv4 使用固定 20 字节首部，不实现选项与分片重组；UDP 带校验和。具体约束和参考规范见 `INTERFACES.md`。本项目不实际收发网络数据，使用内存缓冲区连接封装与解封装。代码及运行结果报告已完成，原始输出与 PDF 均保存在 `reports/`。
