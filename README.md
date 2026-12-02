@@ -9,7 +9,7 @@
 1. 先读 [INTERFACES.md](INTERFACES.md)：完整分工、实现范围、参数含义、字节序、校验和与联调规则。
 2. 再看 [net_pdu.h](net_pdu.h)：两人共用的函数声明、配置结构、解析结果和错误码；实现时以此为准。
 3. 最后看 [demo_flow.c](demo_flow.c)：可运行的主程序，说明各层如何串接。
-4. A 部分的代码说明见 [A_IMPLEMENTATION.md](A_IMPLEMENTATION.md)；真实运行输出见 [reports/demo_output.txt](reports/demo_output.txt)。
+4. A、B 部分的代码说明分别见 [A_IMPLEMENTATION.md](A_IMPLEMENTATION.md)、[B_IMPLEMENTATION.md](B_IMPLEMENTATION.md)；真实运行输出见 [reports/demo_output.txt](reports/demo_output.txt)。
 
 ## 分工
 
@@ -35,7 +35,7 @@
 1. B 的 `ethernet_unpack.c`、`ipv4_pack.c`、`udp_unpack.c` 已合并到 main。
 2. A 已完成 `ethernet_pack.c`、`ipv4_unpack.c`、`udp_pack.c` 和 `net_utils.c`，直接对接 B 的原实现。
 3. 双方模块通过独立报文字节样例、全长度往返和异常场景测试；B 的三个源文件无须修改。
-4. 接下来两人复核代码、选择报告用的运行结果，并整理作业要求的 PDF 报告。
+4. B 已补充设计说明并复核公共工具；完整功能测试与检测器复测结果见 [2026-12-02 测试记录](reports/verification_2026-12-02.md)。接下来两人选择报告用的运行结果，并整理作业要求的 PDF 报告。
 
 ## 主流程
 
@@ -74,7 +74,7 @@ wsl -d Ubuntu -- make sanitize
 
 运行时，示例中的 5 字节 `hello` 应生成 13 字节 UDP 数据报、33 字节 IP 数据报和含 FCS 的 64 字节以太网帧，并在解封装后恢复相同的应用数据。
 
-程序最后输出 `PASS: application payload round-trip matches exactly.` 表示应用数据逐字节一致。字段说明采用英文，与 B 部分保持一致；中文设计说明见接口文档与 A 部分实现说明。
+程序最后输出 `PASS: application payload round-trip matches exactly.` 表示应用数据逐字节一致。字段说明采用英文；中文设计说明见接口文档及 A、B 部分实现说明。
 
 ## 测试与运行记录
 
@@ -82,6 +82,7 @@ wsl -d Ubuntu -- make sanitize
 - [reports/demo_output.txt](reports/demo_output.txt)：完整封装字节和各层解封装字段输出。
 - [reports/test_output.txt](reports/test_output.txt)：功能测试结果。
 - [reports/sanitizer_output.txt](reports/sanitizer_output.txt)：内存与未定义行为检测结果。
+- [reports/verification_2026-12-02.md](reports/verification_2026-12-02.md)：B 对完整功能的复核命令与结果摘要。
 
 测试除往返比较外，还将完整帧与独立 Python `struct`/校验和实现及 `zlib.crc32` 生成的固定字节样例比较，避免双方模块出现相同错误却恰好相互兼容。构建产物保存在被 Git 忽略的 `build/` 目录。
 
