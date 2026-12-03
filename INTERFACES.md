@@ -124,7 +124,7 @@ FCS 始终存在：
 - 解析到校验和字段为 `0x0000`，IPv4 下允许省略：返回 NET_OK，并标记 `NET_CHECK_OMITTED`，打印“未启用，未验证”，不能打印“校验通过”。
 - 非零校验和验证失败，返回 `NET_ERR_CHECKSUM`。
 - 本工程严格要求 UDP Length==传入的 packet_len，且 >=8、<=1480；后者必须取自 IPv4 view 的 payload_len。
-- 端口用 0～65535 的原始数值表达，打印数值和用途；不因端口号不像常用服务就认定报文错误。
+- 端口用 0～65535 的原始数值表达，打印数值和用途。源端口为 0 时表示省略该可选信息。
 
 ## 5. 解封装的打印要求
 
@@ -133,7 +133,7 @@ FCS 始终存在：
 | 层次 | 至少输出 |
 |---|---|
 | Ethernet | 源/目的 MAC；类型十六进制及 IPv4 含义；数据字段长度（含可能填充）；帧总长；FCS 数值及验证结果 |
-| IPv4 | Version；IHL 数值与字节数；TOS/DS 原始值并可拆分 DSCP/ECN；Total Length；ID；reserved/DF/MF；片偏移及字节单位换算；TTL；Protocol 数值与 UDP 含义；首部校验和及验证结果；源/目的 IP；数据长度；尾随填充长度 |
+| IPv4 | Version；IHL 数值与字节数；TOS/DS 原始值、DSCP 转发待遇码点与 ECN 拥塞通知状态；Total Length；ID；reserved/DF/MF；片偏移及字节单位换算；TTL；Protocol 数值与 UDP 含义；首部校验和及验证结果；源/目的 IP；数据长度；尾随填充长度 |
 | UDP | 源/目的端口；Length（含首部）；Checksum 值及验证/省略状态；应用数据长度；应用数据十六进制及可打印文本展示 |
 
 每个字段既给值，也给简单含义，例如“DF=1：禁止分片”“Protocol=17：上层为 UDP”。IPv4 没有选项时也可明确打印“Options: none”。
@@ -181,6 +181,7 @@ udp_unpack → udp_print
 
 - UDP 字段、伪首部、零校验和含义：RFC 768，https://www.rfc-editor.org/rfc/rfc768.html
 - IPv4 首部与首部校验和：RFC 791，https://www.rfc-editor.org/rfc/rfc791.html
+- IPv4 的 DSCP、ECN 与标识字段：[RFC 2474](https://www.rfc-editor.org/rfc/rfc2474.html)、[RFC 3168](https://www.rfc-editor.org/rfc/rfc3168.html)、[RFC 6864](https://www.rfc-editor.org/rfc/rfc6864.html)
 - IPv4 over Ethernet、类型值及补零不计入 IP 长度：RFC 894，https://www.rfc-editor.org/rfc/rfc894.html
 - FCS 覆盖范围：Microchip Ethernet Controller Reference Manual，第 35 节，https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/ReferenceManuals/60001155D.pdf
 - 本项目 CRC 使用反射算法和字节约定，见头文件；不要把该数值与未反射移位寄存器表示混用。

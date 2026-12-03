@@ -9,4 +9,4 @@ PASS: IPv4 truncation, invalid headers, options/fragments and zeroed error views
 PASS: Ethernet/UDP invalid lengths, corruption, pseudo-header mismatch and omitted checksum
 PASS: all undersized capacities, oversized input, null arguments and invalid configs
 PASS: UDP zero-result encoding (ffff) and field output to a file stream
-All tests passed (37413 checks).
+All tests passed (37417 checks).

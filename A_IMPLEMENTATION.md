@@ -27,7 +27,7 @@ EtherType 按大端写入 `0x0800`。若 IP 数据报小于 46 字节，在其�
 
 校验通过后构建解析结果：`payload=packet+20`、`payload_len=total_length-20`、`trailing_len=available_len-total_length`。这一步将以太网填充排除在 UDP 数据外。
 
-失败时调用者的 view 保持全零，成功后才一次性交付字段与借用的载荷指针；输入字节不被修改。TTL 为 0 仍可解析展示，程序不承担路由转发。`ipv4_print()` 按 B 的输出风格解释每个字段。
+失败时调用者的 view 保持全零，成功后才一次性交付字段与借用的载荷指针；输入字节不被修改。TTL 为 0 仍可解析展示，程序不承担路由转发。`ipv4_print()` 解释每个字段，包括 DSCP 的转发待遇用途、ECN 码点及其拥塞通知含义、分片标识和片偏移。
 
 ## 4. 运输层封装
 
@@ -41,7 +41,7 @@ EtherType 按大端写入 `0x0800`。若 IP 数据报小于 46 字节，在其�
 
 ## 5. 验证结果
 
-已在 WSL Ubuntu 的 GCC 下以 C99 编译，启用 `-Wall -Wextra -Wpedantic -Werror`，无编译警告。A 部分完成时，`make test` 和 `make sanitize` 均通过 37,382 项检查。后续增加非默认字段与二进制输出测试后，两项测试均通过 37,413 项检查；最新结果见 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。
+已在 WSL Ubuntu 的 GCC 下以 C99 编译，启用 `-Wall -Wextra -Wpedantic -Werror`，无编译警告。`make test` 和 `make sanitize` 均通过 37,417 项检查。最新结果见 [测试输出](reports/test_output.txt)和[检测器输出](reports/sanitizer_output.txt)。
 
 验证包括：
 

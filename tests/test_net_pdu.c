@@ -198,9 +198,11 @@ static void test_nondefault_fields_and_binary_output(void)
     text_len = fread(text, 1, sizeof text - 1, stream);
     CHECK(!ferror(stream) && text_len < sizeof text - 1);
     text[text_len] = '\0';
-    CHECK(strstr(text, "TOS/DS:           0xab (DSCP=42, ECN=3)") != NULL);
+    CHECK(strstr(text, "TOS/DS:           0xab (DSCP and ECN)") != NULL);
+    CHECK(strstr(text, "DSCP (6 bits):  42 (code point for forwarding treatment)") != NULL);
+    CHECK(strstr(text, "ECN (2 bits):   3 (Explicit Congestion Notification): CE") != NULL);
     CHECK(strstr(text, "DF flag:          0 (fragmentation allowed)") != NULL);
-    CHECK(strstr(text, "Source port:      0 ") != NULL);
+    CHECK(strstr(text, "Source port:      0 (source port omitted)") != NULL);
     CHECK(strstr(text, "Destination port: 65535 ") != NULL);
     CHECK(strstr(text, "Payload hex:      41 00 42 ff") != NULL);
     CHECK(strstr(text, "Payload text:     A.B.") != NULL);
@@ -412,6 +414,8 @@ static void test_zero_checksum_and_prints(void)
     text[count] = '\0';
     CHECK(strstr(text, "Ethernet II frame:") != NULL);
     CHECK(strstr(text, "IPv4 datagram:") != NULL);
+    CHECK(strstr(text, "DSCP (6 bits):  0 (default forwarding treatment)") != NULL);
+    CHECK(strstr(text, "ECN (2 bits):   0 (Explicit Congestion Notification): Not-ECT") != NULL);
     CHECK(strstr(text, "Header Checksum:  0xa529 (verified") != NULL);
     CHECK(strstr(text, "UDP datagram:") != NULL);
     CHECK(strstr(text, "hello") != NULL);

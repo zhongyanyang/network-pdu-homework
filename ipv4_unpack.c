@@ -77,20 +77,34 @@ static void print_ip(FILE *stream, const uint8_t ip[NET_IPV4_ADDR_LEN])
 
 void ipv4_print(FILE *stream, const ipv4_view_t *view)
 {
+    static const char *const ecn_meanings[] = {
+        "Not-ECT (packet does not use ECN)",
+        "ECT(1) (ECN-capable packet)",
+        "ECT(0) (ECN-capable packet)",
+        "CE (congestion experienced)"
+    };
+    unsigned dscp, ecn;
+
     if (stream == NULL || view == NULL) {
         return;
     }
+    dscp = (unsigned)(view->tos >> 2);
+    ecn = (unsigned)(view->tos & 3u);
     fprintf(stream, "IPv4 datagram:\n");
     fprintf(stream, "  Version:          %u (Internet Protocol version 4)\n",
             (unsigned)view->version);
     fprintf(stream, "  IHL:              %u words = %zu bytes (header length)\n",
             (unsigned)view->ihl, view->header_len);
-    fprintf(stream, "  TOS/DS:           0x%02x (DSCP=%u, ECN=%u)\n",
-            (unsigned)view->tos, (unsigned)(view->tos >> 2),
-            (unsigned)(view->tos & 3u));
+    fprintf(stream, "  TOS/DS:           0x%02x (DSCP and ECN)\n",
+            (unsigned)view->tos);
+    fprintf(stream, "    DSCP (6 bits):  %u (%s)\n", dscp,
+            dscp == 0 ? "default forwarding treatment"
+                      : "code point for forwarding treatment");
+    fprintf(stream, "    ECN (2 bits):   %u (Explicit Congestion Notification): %s\n",
+            ecn, ecn_meanings[ecn]);
     fprintf(stream, "  Total Length:     %u bytes (IPv4 header plus payload)\n",
             (unsigned)view->total_length);
-    fprintf(stream, "  Identification:   0x%04x (%u; datagram identification)\n",
+    fprintf(stream, "  Identification:   0x%04x (%u, used to match fragments for reassembly)\n",
             (unsigned)view->identification, (unsigned)view->identification);
     fprintf(stream, "  Reserved flag:    %u (must be zero)\n",
             (unsigned)((view->flags >> 2) & 1u));
@@ -100,7 +114,8 @@ void ipv4_print(FILE *stream, const ipv4_view_t *view)
     fprintf(stream, "  MF flag:          %u (%s)\n",
             (unsigned)(view->flags & 1u),
             (view->flags & 1u) ? "more fragments follow" : "no more fragments");
-    fprintf(stream, "  Fragment Offset:  %u units = %u bytes (8-byte units)\n",
+    fprintf(stream, "  Fragment Offset:  %u units = %u bytes "
+                    "(8-byte units, position in original IP payload)\n",
             (unsigned)view->fragment_offset,
             (unsigned)view->fragment_offset * 8u);
     fprintf(stream, "  TTL:              %u (%s)\n", (unsigned)view->ttl,

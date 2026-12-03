@@ -58,8 +58,10 @@ void udp_print(FILE *stream, const udp_view_t *view)
         return;
     }
     fprintf(stream, "UDP datagram:\n");
-    fprintf(stream, "  Source port:      %u (sending application endpoint)\n",
-            (unsigned)view->src_port);
+    fprintf(stream, "  Source port:      %u (%s)\n",
+            (unsigned)view->src_port,
+            view->src_port == 0 ? "source port omitted"
+                                : "sending application endpoint");
     fprintf(stream, "  Destination port: %u (receiving application endpoint)\n",
             (unsigned)view->dst_port);
     fprintf(stream, "  Length:           %u bytes (8-byte header plus application data)\n",
